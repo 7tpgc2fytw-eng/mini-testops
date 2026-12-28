@@ -1,5 +1,8 @@
+# 获取假设备的health状态
+
 from fastapi.testclient import TestClient
 from app.main import app
+
 client = TestClient(app)
 
 def test_health():

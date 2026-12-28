@@ -1,5 +1,8 @@
+# 获取假设备的telemetry状态 
+
 from fastapi.testclient import TestClient
 from app.main import app
+
 client = TestClient(app)
 
 def test_telemetry():
@@ -15,6 +18,7 @@ def test_telemetry():
         "checksum",
     }
 
+# 检查状态数据是否正确
     assert data["device"] == "mock-device"
     assert data["temperature"] == 36.5
     assert data["frequency"] == 2400.0
