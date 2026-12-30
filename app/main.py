@@ -1,10 +1,11 @@
-# app实际上就是一个模拟待测设备，有两个可以查询的窗口：
-# 一个是 /health，一个是 /telemetry
-# 
+# app 是FastAPI应用，用来模拟一台待测设备
+# 有两个查询接口：/health 和 /telemetry
 
 from fastapi import FastAPI
 
 app = FastAPI()
+
+# 定义接口（路由）：URL与处理函数的对应关系
 
 @app.get("/health")
 def health():
@@ -19,5 +20,5 @@ def telemetry():
         "voltage":12.0,
         "status":"ok",
         "checksum":"a1b2c3d4"
+        # checksum -> 校验值，检查数据是否被改动
     }
-# checksum = CRC，发送方按照公式计算短值，接收方重新计算，如果不一样说明数据不对
