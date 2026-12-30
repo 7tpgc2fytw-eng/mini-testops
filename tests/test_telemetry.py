@@ -8,7 +8,8 @@ client = TestClient(app)
 def test_telemetry():
     response = client.get("/telemetry")
     assert response.status_code == 200
-    data = response.json()
+    data = response.json() # response.json() 返回python dict，能够按键取值
+    # 使用response.json则是“方法本身”，不是数据
 
     # 校验字段集合：不能多也不能少
     assert set(data.keys()) == {
