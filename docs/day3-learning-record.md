@@ -24,7 +24,7 @@
 3. 新建 `tests/test_health.py` 和 `tests/test_telemetry.py`。
 4. 用 `python -m pytest` 跑到 `2 passed`。
 5. 解决 GitHub 远端问题（`github.con`、网络超时）并 push。
-6. 给代码添加解释性注释；检查出部分注释不准确，待修正。
+6. 给代码添加解释性注释.
 7. 完成温度实验：测试能发现实际值和期望值不一致。
 
 ## 我的疑问与现在的理解
@@ -52,7 +52,7 @@
   - 测试方：`tests/test_telemetry.py` + `TestClient` 发请求，`pytest` 运行并汇报；
   - 校验方：`assert data["temperature"] == 36.5` 中的期望值 `36.5`。
 - 结论：测试能发现实际数据和期望不一致；`test_health` 不受影响，所以仍然通过。
-- 恢复：把 `temperature` 改回 `36.5`，重新运行，预期回到 `2 passed`。
+- 恢复：把 `temperature` 改回 `36.5`，重新运行，已确认回到 `2 passed`。
 
 ## 容易写错的点
 
