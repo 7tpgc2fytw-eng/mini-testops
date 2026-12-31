@@ -10,6 +10,7 @@ First software project
 | 2 | `GET /health`、uvicorn | 完成 |
 | 3 | `GET /telemetry`、2 条自动化测试 | 完成 |
 | 4 | 5条测试与负向测试 | 完成|
+| 5 | requirements.txt、GitHub Actions CI | 完成 |
 
 ## Timeline
 ### Day 1
@@ -145,8 +146,61 @@ python -m pytest
 - `tests/test_health.py`
 - `tests/test_telemetry.py`
 - `tests/test_errors.py`
-- [Day 4 学习记录](day4-learning-record.md)
+- [Day 4 学习记录](docs/day4-learning-record.md)
 
 #### 下一步
 
 Day 5：生成 `requirements.txt`，添加 GitHub Actions CI，完善 README 的快速开始和测试章节。
+
+### Day 5：requirements 与 GitHub Actions CI
+
+Day 5 的目标是让项目依赖可以复现安装，并在每次 push 时自动运行测试。
+
+#### 完成内容
+
+- 生成 `requirements.txt`，用 `pip freeze` 锁定当前环境的 24 个依赖版本
+- 添加 `.github/workflows/ci.yml`
+- GitHub Actions 在 push 和 pull_request 时自动运行
+- 第一次 CI 运行成功：5 passed
+
+#### 快速开始
+
+在项目根目录执行：
+
+```bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+然后打开 http://127.0.0.1:8000/health 或 http://127.0.0.1:8000/telemetry。
+
+#### 测试
+
+```bash
+source .venv/bin/activate
+python -m pytest
+```
+
+预期输出：`5 passed`。
+
+测试使用 `TestClient`，不需要先启动 uvicorn。
+
+#### GitHub Actions
+
+- 配置文件：`.github/workflows/ci.yml`
+- 触发：push、pull_request
+- 环境：ubuntu-latest + Python 3.10
+- 流程：checkout → setup-python → `pip install -r requirements.txt` → `python -m pytest`
+- Actions 页面：https://github.com/7tpgc2fytw-eng/mini-testops/actions
+
+#### 相关文件
+
+- `requirements.txt`
+- `.github/workflows/ci.yml`
+- [Day 5 学习记录](docs/day5-learning-record.md)
+
+#### 下一步
+
+Day 6：添加 `POST /control` 和输入校验，写 2 条测试，README 增加 API 表。
