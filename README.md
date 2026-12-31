@@ -3,6 +3,14 @@ First software project
 ## Target
 做一个模拟通信设备的自动化测试小平台
 
+## 当前进度
+| Day | 内容 | 状态 |
+|---|---|---|
+| 1 | 项目骨架、Git 初始化 | 完成 |
+| 2 | `GET /health`、uvicorn | 完成 |
+| 3 | `GET /telemetry`、2 条自动化测试 | 完成 |
+| 4 | 5条测试与负向测试 | 完成|
+
 ## Timeline
 ### Day 1
 project setup complete.
@@ -15,12 +23,6 @@ uvicorn app.main:app --reload
 Then open http://127.0.0.1:8000/health
 
 ### Day3
-#### 当前进度
-| Day | 内容 | 状态 |
-|---|---|---|
-| 1 | 项目骨架、Git 初始化 | 完成 |
-| 2 | `GET /health`、uvicorn | 完成 |
-| 3 | `GET /telemetry`、2 条自动化测试 | 完成 |
 
 #### 接口
 | 方法 | 路径 | 说明 |
@@ -94,3 +96,57 @@ docs/
 #### 下一步
 
 Day 4：把测试扩充到 5 条，加入未知路径 404、边界和负向测试，并补充测试说明。
+
+
+### Day4：5 条测试与负向测试
+
+Day 4 的目标是在已有的 `/health`、`/telemetry` 两个接口上，把自动化测试从 2 条扩充到 5 条。
+
+#### 完成内容
+
+- 新增 `tests/test_errors.py`
+- 新增 3 条测试，覆盖未知路径、错误方法和字段类型
+- 5 条测试全部通过
+
+#### 当前 5 条测试
+
+| 测试函数 | 验证内容 |
+|---|---|
+| `test_health` | `GET /health` 返回 200 和 `{"status": "ok"}` |
+| `test_telemetry` | `GET /telemetry` 返回 200，字段集合和字段值正确 |
+| `test_telemetry_field_types` | `/telemetry` 各字段类型正确 |
+| `test_unknown_path_returns_404` | 未知路径返回 404 |
+| `test_health_rejects_post` | `POST /health` 返回 405 |
+
+#### 为什么这样测
+
+- **404**：路径不存在，请求应该得到明确的“未找到”，而不是 200。
+- **405**：路径存在但 HTTP 方法不对，例如 `/health` 只接受 GET。
+- **字段类型测试**：除了检查字段值，还要确认返回的数据类型稳定。
+- 当前接口没有输入参数，真正的输入边界测试等 Day 6 的 `POST /control`。
+
+#### 运行测试
+
+在项目根目录执行：
+
+```bash
+source .venv/bin/activate
+python -m pytest
+```
+
+预期输出：
+
+```text
+5 passed
+```
+
+#### 相关文件
+
+- `tests/test_health.py`
+- `tests/test_telemetry.py`
+- `tests/test_errors.py`
+- [Day 4 学习记录](day4-learning-record.md)
+
+#### 下一步
+
+Day 5：生成 `requirements.txt`，添加 GitHub Actions CI，完善 README 的快速开始和测试章节。
