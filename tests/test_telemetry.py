@@ -28,3 +28,18 @@ def test_telemetry():
     assert data["voltage"] == 12.0
     assert data["status"] == "ok"
     assert data["checksum"] == "a1b2c3d4"
+
+def test_telemetry_field_types():
+    # 校验字段类型：文本为str，数值字段为int/float
+    response =client.get("telemetry")
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert isinstance(data["device"],str)
+    assert isinstance(data["temperature"],(int,float))
+    assert isinstance(data["frequency"],(int,float))
+    assert isinstance(data["voltage"],(int,float))
+    assert isinstance(data["status"],str)
+    assert isinstance(data["checksum"],str)
+    # isinstance（值，类型）用来判断是不是某种类型
