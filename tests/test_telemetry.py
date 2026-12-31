@@ -31,7 +31,7 @@ def test_telemetry():
 
 def test_telemetry_field_types():
     # 校验字段类型：文本为str，数值字段为int/float
-    response =client.get("telemetry")
+    response =client.get("/telemetry")
     assert response.status_code == 200
 
     data = response.json()

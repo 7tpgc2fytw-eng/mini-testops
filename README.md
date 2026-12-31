@@ -11,6 +11,7 @@ First software project
 | 3 | `GET /telemetry`、2 条自动化测试 | 完成 |
 | 4 | 5条测试与负向测试 | 完成|
 | 5 | requirements.txt、GitHub Actions CI | 完成 |
+| 6 | POST /control 与输入校验、7 条测试 | 完成 |
 
 ## Timeline
 ### Day 1
@@ -204,3 +205,84 @@ python -m pytest
 #### 下一步
 
 Day 6：添加 `POST /control` 和输入校验，写 2 条测试，README 增加 API 表。
+
+### Day6：POST /control 与输入校验
+
+Day 6 的目标是让模拟设备可以通过控制接口修改状态，并验证合法/非法输入。
+
+#### 完成内容
+
+- 新增 `POST /control`，接收 `{command, value}`
+- `/telemetry` 改为从 `device_state` 读取状态
+- 支持 `set_temperature`、`set_frequency`、`set_voltage`
+- Pydantic 校验请求体；未知命令返回 400
+- 新增 2 条测试，当前 `python -m pytest` 为 `7 passed`
+
+#### API
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/health` | 健康检查 |
+| GET | `/telemetry` | 读取设备当前状态 |
+| POST | `/control` | 修改模拟设备状态 |
+
+允许的控制命令：
+
+| command | 修改字段 |
+|---|---|
+| `set_temperature` | `temperature` |
+| `set_frequency` | `frequency` |
+| `set_voltage` | `voltage` |
+
+请求示例：
+
+```json
+{
+  "command": "set_temperature",
+  "value": 40.0
+}
+```
+
+成功响应：
+
+```json
+{
+  "status": "ok",
+  "command": "set_temperature",
+  "value": 40.0
+}
+```
+
+#### 测试
+
+```bash
+source .venv/bin/activate
+python -m pytest
+```
+
+当前结果：`7 passed`。
+
+新增测试：
+
+- `test_control_sets_temperature`：合法命令返回 200，并让 `/telemetry` 读到 40.0
+- `test_control_rejects_unknown_command`：未知命令返回 400
+
+#### 踩坑记录
+
+- `test_control` 会修改共享的 `device_state`，测试结束后必须把温度恢复为 36.5。
+- 恢复初始值的代码必须缩进在测试函数内部；否则它只会在模块导入时运行一次，导致后面的 `test_telemetry` 读到 40.0。
+- 不要把 `test_telemetry` 的期望值 `36.5` 改成 `40.0`；那样只会掩盖测试之间的状态污染。
+- 请求体字段名必须写成 `value`。如果拼成 `vlaue`，Pydantic 会返回 422，不会进入 `control()` 的 400 逻辑。
+- 测试文件少一个 `def test_...` 就会少收集一条测试；写完要核对 `7 tests collected`。
+
+#### 相关文件
+
+- `app/main.py`
+- `tests/test_control.py`
+- `tests/test_telemetry.py`
+- [Day 6 学习记录](docs/day6-learning-record.md)
+
+#### 下一步
+
+Day 7：第一周检查点，按 README 从零复现一遍，确认 7 passed 和 CI 绿色，打标签 `v0.1`。
+
