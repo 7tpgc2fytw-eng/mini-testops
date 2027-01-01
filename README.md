@@ -3,6 +3,35 @@ First software project
 ## Target
 做一个模拟通信设备的自动化测试小平台
 
+
+## 快速开始
+
+第一次拿到项目时，在终端执行：
+
+```bash
+git clone https://github.com/7tpgc2fytw-eng/mini-testops.git
+cd mini-testops
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+然后打开：
+
+- http://127.0.0.1:8000/health
+- http://127.0.0.1:8000/telemetry
+
+## 测试
+
+```bash
+source .venv/bin/activate
+python -m pytest
+```
+
+当前结果：`7 passed`。
+
+
 ## 当前进度
 | Day | 内容 | 状态 |
 |---|---|---|
@@ -12,16 +41,21 @@ First software project
 | 4 | 5条测试与负向测试 | 完成|
 | 5 | requirements.txt、GitHub Actions CI | 完成 |
 | 6 | POST /control 与输入校验、7 条测试 | 完成 |
+| 7 | 第一周检查点、v0.1 标签 | 完成 |
 
+
+> 注：下面的 Day 1–7 是学习过程记录，里面的测试数量是各天当时的状态；当前安装与测试以顶部“快速开始 / 测试”为准。
 ## Timeline
 ### Day 1
 project setup complete.
 ### Day 2 
 #### Run
+```
 python3.10 -m venv .venv
 source .venv/bin/activate
 pip install fastapi uvicorn
 uvicorn app.main:app --reload
+```
 Then open http://127.0.0.1:8000/health
 
 ### Day3
@@ -285,4 +319,55 @@ python -m pytest
 #### 下一步
 
 Day 7：第一周检查点，按 README 从零复现一遍，确认 7 passed 和 CI 绿色，打标签 `v0.1`。
+
+### Day7：第一周检查点（v0.1）
+
+#### 可复现性检查
+
+- 在 `/tmp` 重新 clone GitHub 仓库
+- 创建新的 `.venv`
+- `python -m pip install -r requirements.txt`
+- `python -m pytest` → `7 passed`
+- GitHub Actions CI → Success
+
+CI 和本地测试里的 2 个 warnings 来自 FastAPI / Starlette 依赖的弃用提示，不影响测试通过。
+
+#### README 修正
+
+- 顶部增加“快速开始”和“测试”
+- 补充 `git clone` 命令
+- 标注 Timeline 是历史学习记录
+- 测试数更新到当前 `7 passed`
+
+#### 本周学到什么
+
+- Git 和 GitHub：add、commit、push、remote、冲突排查
+- Python 虚拟环境和依赖管理：venv、pip、requirements.txt
+- FastAPI：GET/POST、路由、状态码
+- HTTP/JSON：请求、响应、状态码、JSON 与 Python 字典的转换
+- pytest 和 TestClient：断言、测试收集、测试状态隔离
+- Pydantic：请求模型、类型校验、400 和 422 的区别
+- GitHub Actions：CI 工作流和绿色检查
+
+#### 下周最大风险
+
+1. Day 6 的 Pydantic、状态字典、函数/类、测试隔离还没有完全消化；如果直接进入 Day 8 fixture，可能会更吃力。
+2. 当前测试共享 `device_state`，测试顺序变化可能互相影响；Day 8 必须用 fixture 管理状态。
+3. 不要因为赶进度而跳过后面的复盘；概念没吃透，后面会越积越多。
+
+#### 版本
+
+- 标签：`v0.1`
+- 当前测试：7 条
+- CI：GitHub Actions
+
+#### 相关文件
+
+- `app/main.py`
+- `tests/test_control.py`
+- `docs/day7-learning-record.md`
+
+#### 下一步
+
+Day 8：pytest fixture 与设备状态隔离。
 
